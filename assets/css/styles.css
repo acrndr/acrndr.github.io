@@ -75,3 +75,15 @@ dialog[open]{animation:appear .48s var(--ease)}dialog::backdrop{background:#1115
 .focus{font-size:clamp(25px,2.55vw,37px);margin-top:15px}
 html[lang=en] .focus{font-size:clamp(24px,2.25vw,34px)}
 @media(max-width:820px){.intro,html[lang=en] .intro{justify-content:center;margin:14px auto 25px;font-size:clamp(12px,3.6vw,17px);gap:9px}.focus{margin-top:10px}}
+
+#fallback{pointer-events:none;transition:opacity .4s ease,visibility .4s;user-select:none}
+.ready #fallback{opacity:0;visibility:hidden}
+#viewer:not(.ready) canvas,#viewer:not(.ready) #reset,#viewer:not(.ready) .orbit,#viewer:not(.failed) .reason{opacity:0;visibility:hidden}
+#viewer:not(.ready) #stage{cursor:default}
+.console{position:relative}
+.loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;font-size:13px;color:var(--sub)}
+.loader:before{content:"";width:13px;height:13px;border:2px solid #d2dfea;border-top-color:#1476d0;border-radius:100%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+#viewer:not(.loading) .loader{display:none}
+.loading .modes,.loading .controls{opacity:0;visibility:hidden}
+.modes,.controls{transition:opacity .45s ease}

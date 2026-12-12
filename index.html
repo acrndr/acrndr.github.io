@@ -7,8 +7,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/css/styles.css">
 <script defer src="assets/js/main.js"></script>
-<script defer src="assets/robot/motion.js"></script><script defer src="assets/robot/go2.js"></script>
-<script defer src="assets/js/viewer.js"></script>
+<link rel="preload" href="assets/robot/cover.webp" as="image" fetchpriority="high">
 </head>
 <body id="top">
 <header><div class="shell bar">
@@ -24,15 +23,15 @@
 <div class="links"><a class="primary" href="#research"><span data-en="Publications">论文成果</span></a>
 <button class="secondary" data-video="0"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="currentColor" d="M5 2.7v14.6L17 10z"/></svg><span data-en="Watch demo">实机演示</span></button></div>
 </section>
-<section id="viewer" aria-label="Go2 simulation replay">
+<section id="viewer" class="loading" aria-busy="true" aria-label="Go2 simulation replay">
 
 <div id="stage" tabindex="0" aria-label="拖动旋转视角，方向键调整视角，空格暂停">
-<span id="cmd"></span><canvas></canvas><div id="fallback" hidden><img src="assets/robot/cover.webp" alt="Unitree Go2"><small data-en="3D playback requires WebGL 2">交互回放需要 WebGL 2</small></div>
+<span id="cmd"></span><canvas></canvas><div id="fallback"><img fetchpriority="high" src="assets/robot/cover.webp" alt="Unitree Go2"><small class="reason" data-en="3D playback unavailable">当前无法加载交互回放</small></div>
 <button id="reset" aria-label="重置视角" title="重置视角"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg></button>
 <span class="orbit" data-en="Drag to rotate">拖动旋转</span>
 </div>
 <div class="caption"><span>Unitree Go2</span> · DA-MoE <span data-en="simulation replay">仿真回放</span></div>
-<div class="console">
+<div class="console" inert><div class="loader" role="status" data-en="Loading 3D replay">正在加载三维回放</div>
 <div class="modes" role="group" aria-label="Motion">
 <button data-mode="walk" aria-pressed="true" data-en="Walk">四足行走</button>
 <button data-mode="upright" aria-pressed="false" data-en="Upright">直立</button>
@@ -42,8 +41,8 @@
 </div>
 <div class="controls">
 <button id="play" aria-label="播放或暂停"><svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button>
-<input id="time" type="range" min="0" max="9" step="0.001" value="0" aria-label="播放进度">
-<output id="clock">0.0 / 9.0 s</output><button id="speed" aria-label="回放速度">1×</button>
+<input id="time" type="range" min="0" max="8.84" step="0.001" value="0" aria-label="播放进度">
+<output id="clock">0.0 / 8.8 s</output><button id="speed" aria-label="回放速度">1×</button>
 </div></div>
 </section></div></div>
 <section class="shell group" id="research">

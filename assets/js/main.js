@@ -29,7 +29,13 @@ const papers=[
 const enter=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{
  if(isIntersecting){target.classList.add('entered');enter.unobserve(target)}
 }),{rootMargin:'0px 0px -3% 0px'});
+const thumbs=new IntersectionObserver(items=>{
+ for(const {target,isIntersecting} of items)if(isIntersecting){
+   target.src=target.dataset.src;thumbs.unobserve(target);
+ }
+},{rootMargin:'350px 0px'});
 function display(){
+ thumbs.disconnect();
  enter.disconnect();
  const l=+en;
  $('#papers').innerHTML=papers.filter(p=>category==='all'||p.kind==='both'||p.kind===category).map(p=>{
@@ -39,7 +45,8 @@ function display(){
  (p.video!==undefined?'<button data-video="'+p.video+'">▷ &nbsp;'+tr('演示视频','Video')+'</button>':'')+
  (p.video===0?'<a href="#viewer">'+tr('交互回放','3D replay')+' ↑</a>':'')+'</div></div></article>'
  }).join('');
- $('#videos').innerHTML=videos.map((v,i)=>'<article class="card"><button class="preview" data-video="'+i+'" aria-label="'+tr('播放','Play')+' '+v[3+l]+'"><img src="assets/posters/'+v[1]+'.webp" alt=""><b>▶</b><span>'+v[2]+'</span></button><h3>'+v[3+l]+'</h3><p>'+v[5+l]+'</p></article>').join('');
+ $('#videos').innerHTML=videos.map((v,i)=>'<article class="card"><button class="preview" data-video="'+i+'" aria-label="'+tr('播放','Play')+' '+v[3+l]+'"><img decoding="async" data-src="assets/posters/'+v[1]+'.webp" alt=""><b>▶</b><span>'+v[2]+'</span></button><h3>'+v[3+l]+'</h3><p>'+v[5+l]+'</p></article>').join('');
+ document.querySelectorAll('#videos img').forEach(el=>thumbs.observe(el));
  document.querySelectorAll('.paper,.card').forEach(el=>enter.observe(el))
 }
 const movie=$('video'),modal=$('dialog');
@@ -51,7 +58,7 @@ document.addEventListener('click',e=>{
 });
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-modal.onclose=()=>{movie.pause();movie.removeAttribute('src');movie.load()};
+modal.onclose=()=>{if(modal.open)return;movie.pause();movie.removeAttribute('src');movie.load()};
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
  if(category===b.dataset.filter)return;category=b.dataset.filter; document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b));display()
 });
@@ -63,3 +70,43 @@ $('#lang').onclick=()=>{
  display()
 };
 display();
+// Render the cover before requesting the self-contained 3D player.
+const viewer=$('#viewer');
+window.go2Ready=()=>{
+ viewer.classList.remove('loading');
+ viewer.classList.add('ready');
+ viewer.setAttribute('aria-busy','false');
+ $('.console').inert=false;
+ $('#fallback').setAttribute('aria-hidden','true');
+};
+window.go2Fallback=()=>{
+ viewer.classList.remove('loading','ready');
+ viewer.classList.add('failed');
+ viewer.setAttribute('aria-busy','false');
+ $('#fallback').removeAttribute('aria-hidden');
+ $('.console').hidden=true;
+ $('#stage').removeAttribute('tabindex');
+};
+function loadLocal(path){
+ return new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src=path;script.onload=resolve;script.onerror=reject;
+   document.head.append(script);
+ });
+}
+async function startViewer(){
+ try{
+  if(!window.WebAssembly||!window.WebGL2RenderingContext||!$('canvas').getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})){
+    window.go2Fallback();return;
+  }
+  await Promise.all(['assets/robot/motion.js','assets/robot/go2.js'].map(loadLocal));
+  if(!window.GO2_TRACKS||!window.GO2_GEOMETRY)throw Error('No mesh data');
+  await loadLocal('assets/js/viewer.js');
+ }catch(err){window.go2Fallback()}
+}
+const onScreen=new IntersectionObserver(items=>{
+ if(!items.some(i=>i.isIntersecting))return;
+ onScreen.disconnect();
+ requestAnimationFrame(()=>requestAnimationFrame(startViewer));
+});
+onScreen.observe(viewer);
