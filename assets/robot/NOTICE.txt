@@ -1,0 +1,7 @@
+Unitree Go2 visual model
+Source: Unitree Go2 USD from the local training project (go2.usd).
+The export preserves visual triangles, vertex normals and diffuse RGB. Lighting is adapted for the web. The original license is in LICENSE.txt.
+Three.js r169 is bundled in assets/js/viewer.js (see assets/vendor/three-LICENSE.txt).
+The interactive player shows recorded 50 Hz simulation trajectories. Playback
+interpolates joint angles and orientations and smooths the follow camera.
+These clips are selected demonstrations, not live inference or evaluation results.
